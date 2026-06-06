@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magenta SME Hub — Deutsche Telekom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ========== REUSABLE SVG CHARACTER DEFINITIONS ========== -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+
+  <!-- ANNA — DT Account Manager (magenta blazer, headset, T-badge) -->
+  <symbol id="char-dt" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="56" fill="#E20074" opacity=".07" stroke="#E20074" stroke-width=".8" stroke-opacity=".15"/>
+    <path d="M30 108 C30 88 42 78 60 78 C78 78 90 88 90 108" fill="#E20074"/>
+    <path d="M52 80 L60 90 L68 80" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="53" y="64" width="14" height="14" rx="5" fill="#F4C5A0"/>
+    <ellipse cx="60" cy="48" rx="20" ry="22" fill="#F4C5A0"/>
+    <path d="M40 42 C40 26 48 20 60 18 C72 20 80 26 80 42 C80 34 72 28 60 28 C48 28 40 34 40 42z" fill="#5C3D2E"/>
+    <path d="M38 42 C36 48 36 56 38 60" fill="none" stroke="#5C3D2E" stroke-width="5" stroke-linecap="round"/>
+    <path d="M82 42 C84 48 84 56 82 60" fill="none" stroke="#5C3D2E" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="50" cy="46" rx="2.5" ry="3" fill="#333"/>
+    <ellipse cx="70" cy="46" rx="2.5" ry="3" fill="#333"/>
+    <circle cx="51" cy="45" r="1" fill="#fff"/>
+    <circle cx="71" cy="45" r="1" fill="#fff"/>
+    <path d="M45 40 Q50 38 55 40" fill="none" stroke="#5C3D2E" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M65 40 Q70 38 75 40" fill="none" stroke="#5C3D2E" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M52 55 Q60 61 68 55" fill="none" stroke="#C0795B" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M36 40 C36 24 46 16 60 16 C74 16 84 24 84 40" fill="none" stroke="#E20074" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="32" y="38" width="8" height="12" rx="4" fill="#E20074"/>
+    <path d="M36 50 C36 58 42 62 48 60" fill="none" stroke="#E20074" stroke-width="1.5"/>
+    <circle cx="48" cy="60" r="2.5" fill="#E20074"/>
+    <circle cx="46" cy="92" r="5.5" fill="#fff"/>
+    <text x="46" y="95.5" text-anchor="middle" fill="#E20074" font-size="8" font-weight="900" font-family="Inter,sans-serif">T</text>
+  </symbol>
+
+  <!-- MAX — SME Customer (blue suit, glasses, tie) -->
+  <symbol id="char-sme" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="56" fill="#4A4A64" opacity=".06" stroke="#4A4A64" stroke-width=".8" stroke-opacity=".12"/>
+    <path d="M30 108 C30 88 42 78 60 78 C78 78 90 88 90 108" fill="#3D3D5C"/>
+    <path d="M57 80 L60 98 L63 80" fill="#5B8DEF"/>
+    <path d="M52 80 L55 84 M68 80 L65 84" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="53" y="64" width="14" height="14" rx="5" fill="#F4C5A0"/>
+    <ellipse cx="60" cy="48" rx="20" ry="22" fill="#F4C5A0"/>
+    <path d="M40 38 C40 22 48 16 60 16 C72 16 80 22 80 38 C80 30 72 24 60 24 C48 24 40 30 40 38z" fill="#2C2C3C"/>
+    <ellipse cx="50" cy="46" rx="2.5" ry="3" fill="#333"/>
+    <ellipse cx="70" cy="46" rx="2.5" ry="3" fill="#333"/>
+    <circle cx="51" cy="45" r="1" fill="#fff"/>
+    <circle cx="71" cy="45" r="1" fill="#fff"/>
+    <path d="M44 40 Q50 37 56 40" fill="none" stroke="#2C2C3C" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M64 40 Q70 37 76 40" fill="none" stroke="#2C2C3C" stroke-width="1.8" stroke-linecap="round"/>
+    <rect x="42" y="41" width="16" height="12" rx="6" fill="none" stroke="#777" stroke-width="1.4"/>
+    <rect x="62" y="41" width="16" height="12" rx="6" fill="none" stroke="#777" stroke-width="1.4"/>
+    <line x1="58" y1="47" x2="62" y2="47" stroke="#777" stroke-width="1.4"/>
+    <path d="M53 56 Q60 59 67 56" fill="none" stroke="#C0795B" stroke-width="1.3" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<!-- ========== LOADER ========== -->
+<div id="loader">
+  <div class="ldr-r"><img src="dl-telekom-logo-01.jpg" alt="DT" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></div>
+  <div class="ldr-t"><b>Magenta</b>&ensp;SME Hub</div>
+  <div class="ldr-l"></div>
+  <div class="ldr-s">Deutsche Telekom · B2B Innovation</div>
+</div>
+
+<!-- ========== BACKGROUND ========== -->
+<canvas id="particles"></canvas>
+<div class="bgm"></div>
+
+<!-- ========== SPLASH OVERLAY (title effect) ========== -->
+<div id="splash"><span id="splash-text"></span></div>
+
+<!-- ========== DECK ========== -->
+<div id="deck">
+
+<!-- ============================================================
+     SCENE 0 — TITLE
+     ============================================================ -->
+<div class="sc vc" id="s0" data-label="Introduction">
+<div class="si" style="align-items:center;text-align:center;gap:24px;justify-content:center;height:100%">
+  <div class="label" data-step="0">B2B Hackathon 2026</div>
+
+  <div data-step="1" style="opacity:0">
+    <img src="dl-telekom-logo-01.jpg" alt="Deutsche Telekom" style="width:120px;height:120px;border-radius:16px;margin:0 auto;display:block;box-shadow:0 8px 40px rgba(226,0,116,.25);object-fit:contain;background:#E20074">
+  </div>
+
+  <div class="hero" data-step="2" style="opacity:0;font-size:64px">
+    <em>Magenta</em> SME Hub
+  </div>
+
+  <div class="sub" data-step="3" style="opacity:0;font-size:22px;max-width:600px">
+    An AI-powered self-service portal for Deutsche Telekom B2B customers.
+  </div>
+
+  <div data-step="4" style="opacity:0">
+    <div class="team-photo-wrap">
+      <img src="WhatsApp%20Image%202026-03-30%20at%205.06.14%20PM.jpeg" alt="Our Team" class="team-photo" onerror="this.style.display='none';this.nextElementSibling.style.display='none'">
+      <div class="team-caption">The Team</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ============================================================
+     SCENE 1 — THE SME PROBLEM
+     Progressive icon build: nothing disappears
+     ============================================================ -->
+<div class="sc" id="s1" data-label="The SME Problem">
+<div class="si" style="gap:18px">
+  <div class="label" data-step="0">The Problem</div>
+
+  <div class="rx" data-step="0" style="gap:28px">
+    <div class="char">
+      <svg width="80" height="80"><use href="#char-sme"/></svg>
+      <h4>Max</h4><p>SME Customer</p>
+    </div>
+    <div class="char dim">
+      <svg width="80" height="80"><use href="#char-dt"/></svg>
+      <h4>Anna</h4><p>Observing</p>
+    </div>
+  </div>
+
+  <!-- Single icon row — builds up, nothing hides -->
+  <div class="icon-row">
+    <!-- Step 1: Sites -->
+    <div class="icon-card" data-step="1" style="opacity:0">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="16" height="16" rx="3"/><rect x="26" y="6" width="16" height="16" rx="3"/><rect x="6" y="26" width="16" height="16" rx="3"/><rect x="26" y="26" width="16" height="16" rx="3"/></svg>
+      <div class="ic-t">Sites</div><div class="ic-s">Hamburg · Munich · Berlin</div>
+    </div>
+
+    <!-- Step 2: +Devices, +Services -->
+    <div class="conn" data-step="2" style="opacity:0"><svg viewBox="0 0 28 10"><line x1="2" y1="5" x2="26" y2="5" stroke="var(--t4)" stroke-width="1.5" stroke-dasharray="4 4"/></svg></div>
+    <div class="icon-card" data-step="2" style="opacity:0">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="10" y="4" width="28" height="40" rx="4"/><circle cx="24" cy="36" r="2"/><line x1="18" y1="10" x2="30" y2="10"/></svg>
+      <div class="ic-t">Devices</div>
+    </div>
+    <div class="conn" data-step="2" style="opacity:0"><svg viewBox="0 0 28 10"><line x1="2" y1="5" x2="26" y2="5" stroke="var(--t4)" stroke-width="1.5" stroke-dasharray="4 4"/></svg></div>
+    <div class="icon-card" data-step="2" style="opacity:0">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><circle cx="24" cy="24" r="6"/><path d="M24 4v8M24 36v8M4 24h8M36 24h8"/></svg>
+      <div class="ic-t">Services</div>
+    </div>
+
+    <!-- Step 3: +Invoices, +Alerts (all turn "fragmented") -->
+    <div class="conn" data-step="3" style="opacity:0"><svg viewBox="0 0 28 10"><line x1="2" y1="5" x2="26" y2="5" stroke="var(--t4)" stroke-width="1.5" stroke-dasharray="4 4"/></svg></div>
+    <div class="icon-card" data-step="3" style="opacity:0">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M28 4H12a4 4 0 00-4 4v32a4 4 0 004 4h24a4 4 0 004-4V16z"/><polyline points="28 4 28 16 40 16"/><line x1="16" y1="24" x2="32" y2="24"/><line x1="16" y1="32" x2="26" y2="32"/></svg>
+      <div class="ic-t">Invoices</div>
+    </div>
+    <div class="conn" data-step="3" style="opacity:0"><svg viewBox="0 0 28 10"><line x1="2" y1="5" x2="26" y2="5" stroke="var(--t4)" stroke-width="1.5" stroke-dasharray="4 4"/></svg></div>
+    <div class="icon-card" data-step="3" style="opacity:0">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><path d="M36 16A12 12 0 0012 16c0 14-6 18-6 18h36s-6-4-6-18"/><path d="M27.5 42a4 4 0 01-7 0"/></svg>
+      <div class="ic-t">Alerts</div>
+    </div>
+  </div>
+
+  <!-- Step 4: "Everything is fragmented." -->
+  <div class="hero" data-step="4" style="opacity:0;font-size:38px">
+    Everything is <em>fragmented</em>.
+  </div>
+
+  <!-- Step 5: Customer speech bubble -->
+  <div class="bub cu" data-step="5" style="opacity:0;margin:0 auto">
+    <div class="sp"><div class="sp-av"><svg viewBox="0 0 120 120"><use href="#char-sme"/></svg></div> Max — SME Customer</div>
+    "When something goes wrong — we don't know what's happening, why it's happening, or what to do next."
+  </div>
+
+  <!-- Step 6: Emphasis -->
+  <div class="em-card" data-step="6" style="opacity:0;max-width:560px;margin:0 auto">
+    <div class="em-t">That uncertainty slows down business productivity.</div>
+  </div>
+</div>
+</div>
+
+<!-- ============================================================
+     SCENE 2 — DT RESPONSE
+     ============================================================ -->
+<div class="sc vc" id="s2" data-label="DT Response">
+<div class="si" style="align-items:center;text-align:center;gap:28px;justify-content:center;height:100%">
+  <div class="label" data-step="0">The Response</div>
+
+  <div class="sub" data-step="1" style="opacity:0;font-size:28px;max-width:700px">
+    What if <b>Deutsche Telekom</b> could simplify this entire experience?
+  </div>
+
+  <div data-step="2" style="opacity:0">
+    <div class="char" style="margin:0 auto">
+      <svg width="100" height="100"><use href="#char-dt"/></svg>
+      <h4>Anna</h4><p>DT Account Manager</p>
+    </div>
+  </div>
+
+  <div class="sub" data-step="3" style="opacity:0;font-weight:300;color:var(--t3);font-size:24px">
+    So we built…
+  </div>
+
+  <div class="hero" data-step="4" style="opacity:0;font-size:72px">
+    <em>Magenta SME Hub</em>
+  </div>
+
+  <div class="sub" data-step="5" style="opacity:0;font-size:24px">
+    A <b>B2B self-service portal</b> where customers can monitor, diagnose, and act on their own.
+  </div>
+</div>
+</div>
+
+<!-- ============================================================
+     SCENE 3 — COMPLETE VISIBILITY / DASHBOARD
+     Dashboard stays visible; subsequent steps overlay/append below
+     ============================================================ -->
+<div class="sc" id="s3" data-label="Complete Visibility">
+<div class="si" style="gap:14px">
+  <div class="label" data-step="0">Complete Visibility</div>
+
+  <!-- Step 1: Full dashboard mock -->
+  <div class="dash-mock" data-step="1" style="opacity:0">
+    <div class="dash-top">
+      <div class="dash-dot"></div><div class="dash-dot"></div><div class="dash-dot"></div>
+      <span style="color:rgba(255,255,255,.8);font-size:11px;font-weight:600;margin-left:10px">Magenta SME Hub — Overview</span>
+    </div>
+    <div class="dash-body">
+      <div class="dash-side">
+        <div class="dash-nav-item act">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Overview
+        </div>
+        <div class="dash-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Sites
+        </div>
+        <div class="dash-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="18" r="1"/></svg>
+          Devices
+        </div>
+        <div class="dash-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4"/></svg>
+          Services
+        </div>
+        <div class="dash-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          AI Copilot
+        </div>
+        <div class="dash-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Tickets
+        </div>
+      </div>
+      <div class="dash-main">
+        <div class="dash-cards">
+          <div class="dash-card"><div class="dc-val mg">€12.4k</div><div class="dc-lbl">Monthly Spend</div></div>
+          <div class="dash-card"><div class="dc-val">47</div><div class="dc-lbl">Active Services</div></div>
+          <div class="dash-card"><div class="dc-val">128</div><div class="dc-lbl">Devices</div></div>
+          <div class="dash-card"><div class="dc-val" style="color:#10B981">98.2%</div><div class="dc-lbl">Network Health</div></div>
+        </div>
+        <div class="dash-chart">
+          <svg viewBox="0 0 500 90" preserveAspectRatio="none">
+            <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E20074" stop-opacity=".12"/><stop offset="100%" stop-color="#E20074" stop-opacity="0"/></linearGradient></defs>
+            <path d="M0 70 Q60 60 100 45 T200 35 T300 50 T400 25 T500 40 V90 H0Z" fill="url(#cg)"/>
+            <path d="M0 70 Q60 60 100 45 T200 35 T300 50 T400 25 T500 40" fill="none" stroke="#E20074" stroke-width="2"/>
+          </svg>
+          <div style="position:absolute;top:10px;left:14px;font-size:10px;font-weight:600;color:var(--t3)">NETWORK TRAFFIC — LAST 30 DAYS</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: Tags — what's inside -->
+  <div data-step="2" style="opacity:0">
+    <div class="tag-row">
+      <div class="tag"><span class="tg"></span>Sites &amp; Topology</div>
+      <div class="tag"><span class="tg"></span>Devices</div>
+      <div class="tag"><span class="tg"></span>Services</div>
+      <div class="tag"><span class="tg"></span>Spend</div>
+      <div class="tag"><span class="tg"></span>Tickets</div>
+    </div>
+  </div>
+
+  <!-- Step 3: "All in one clear view" -->
+  <div class="emph" data-step="3" style="opacity:0;font-size:22px">
+    All in one clear business view.
+  </div>
+
+  <div class="sub" data-step="3" style="opacity:0;font-size:17px;color:var(--t3);font-weight:500">
+    Visibility is the first layer of self-service.
+  </div>
+
+  <!-- Step 4: "But visibility alone is not enough." -->
+  <div class="hero" data-step="4" style="opacity:0;font-size:36px">
+    But visibility alone is <em>not enough</em>.
+  </div>
+</div>
+</div>
+
+<!-- ============================================================
+     SCENE 4 — TELEMETRY PROBLEM
+     ============================================================ -->
+<div class="sc" id="s4" data-label="Telemetry Gap">
+<div class="si" style="gap:18px">
+  <div class="label" data-step="0">The Telemetry Gap</div>
+
+  <div class="sub" data-step="1" style="opacity:0;font-size:26px">
+    Customers already have telemetry…
+  </div>
+
+  <!-- Floating telemetry chips with connecting lines -->
+  <div class="tel-area" data-step="2" style="opacity:0">
+    <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" viewBox="0 0 700 200">
+      <line x1="100" y1="28" x2="480" y2="18" stroke="var(--bdr)" stroke-width="1.5" stroke-dasharray="5 5" class="tl"/>
+      <line x1="60" y1="105" x2="560" y2="96" stroke="var(--bdr)" stroke-width="1.5" stroke-dasharray="5 5" class="tl"/>
+      <line x1="260" y1="170" x2="500" y2="36" stroke="var(--bdr)" stroke-width="1.5" stroke-dasharray="5 5" class="tl"/>
+      <line x1="100" y1="28" x2="50" y2="115" stroke="var(--bdr)" stroke-width="1.5" stroke-dasharray="5 5" class="tl"/>
+      <line x1="480" y1="18" x2="560" y2="96" stroke="var(--bdr)" stroke-width="1.5" stroke-dasharray="5 5" class="tl"/>
+    </svg>
+    <div class="tc"><span class="td" style="background:#E74C3C"></span>CPU Usage</div>
+    <div class="tc"><span class="td" style="background:#F39C12"></span>Latency</div>
+    <div class="tc"><span class="td" style="background:#E67E22"></span>Packet Loss</div>
+    <div class="tc"><span class="td" style="background:#3498DB"></span>Utilization</div>
+    <div class="tc"><span class="td" style="background:#2ECC71"></span>Uptime</div>
+  </div>
+
+  <!-- Customer speech -->
+  <div class="bub cu" data-step="3" style="opacity:0;margin:0 auto">
+    <div class="sp"><div class="sp-av"><svg viewBox="0 0 120 120"><use href="#char-sme"/></svg></div> Max — SME Customer</div>
+    "We already have telemetry, but we don't have enough experts to continuously monitor, correlate, and troubleshoot everything."
+  </div>
+
+  <div class="sub" data-step="4" style="opacity:0;font-weight:500;font-size:24px">
+    So the data exists… but the expertise doesn't.
+  </div>
+
+  <div class="em-card" data-step="5" style="opacity:0;max-width:500px;margin:0 auto">
+    <div class="em-t">So we solved this with AI.</div>
+  </div>
+</div>
+</div>
+
+<!-- ============================================================
+     SCENE 5 — AI COPILOT
+     ============================================================ -->
+<div class="sc" id="s5" data-label="AI Copilot">
+<div class="si" style="gap:18px">
+  <div class="label" data-step="0">Grounded AI Copilot</div>
+
+  <div class="sub" data-step="1" style="opacity:0;font-size:26px">
+    So we connected telemetry, customer context, and DT service logic with an <b>AI Copilot</b>.
+  </div>
+
+  <div class="hero" data-step="2" style="opacity:0;font-size:32px">
+    This is <em>not</em> just a chatbot.
+  </div>
+
+  <div class="fn-stage funnel-wrap" data-step="3" style="opacity:0">
+    <div class="fn-board">
+      <div class="fn-sources">
+        <div class="fn-col fn-cust">
+          <h4><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Customer Data</h4>
+          <div class="fn-chip-grid">
+            <div class="fn-chip fc-cust" data-fn="1">Sites &amp; Topology</div>
+            <div class="fn-chip fc-cust" data-fn="2">Services</div>
+            <div class="fn-chip fc-cust" data-fn="3">Devices</div>
+            <div class="fn-chip fc-cust" data-fn="4">Live Telemetry</div>
+          </div>
+        </div>
+        <div class="fn-col fn-dt">
+          <h4><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#E20074" stroke-width="2"><circle cx="12" cy="12" r="10"/><text x="12" y="16" text-anchor="middle" fill="#E20074" font-size="12" font-weight="900" font-family="Inter">T</text></svg>DT Context</h4>
+          <div class="fn-chip-grid">
+            <div class="fn-chip fc-dt" data-fn="5">Product Catalog</div>
+            <div class="fn-chip fc-dt" data-fn="6">SLA / Contracts</div>
+            <div class="fn-chip fc-dt fn-wide" data-fn="7">Support Teams &amp; Service Logic</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fn-center">
+        <div class="fn-flow-rail in r1"><span class="fn-packet"></span></div>
+        <div class="fn-flow-rail in r2"><span class="fn-packet"></span></div>
+        <div class="fn-flow-rail in r3"><span class="fn-packet"></span></div>
+        <div class="fn-orch-shell">
+          <div class="fn-orch-glow"></div>
+          <div class="fn-orch-badge">Grounded AI</div>
+          <div class="fn-orch">
+            <div class="fn-orch-mark">
+              <svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="var(--m)" stroke-width="2"><circle cx="24" cy="24" r="10"/><path d="M24 4v8M24 36v8M4 24h8M36 24h8M9 9l6 6M33 9l-6 6M9 39l6-6M33 39l-6-6"/></svg>
+            </div>
+            <div class="fn-orch-copy">
+              <span>AI Orchestrator</span>
+              <small>Combines customer signals with Deutsche Telekom context to diagnose issues and propose the next best action.</small>
+              <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+                <span style="padding:3px 8px;border-radius:8px;font-size:9px;font-weight:700;background:rgba(59,130,246,.1);color:#3B82F6">Sites &amp; Telemetry</span>
+                <span style="padding:3px 8px;border-radius:8px;font-size:9px;font-weight:700;background:rgba(226,0,116,.1);color:#E20074">DT Catalog &amp; SLA</span>
+                <span style="padding:3px 8px;border-radius:8px;font-size:9px;font-weight:700;background:rgba(139,92,246,.1);color:#8B5CF6">Tickets &amp; Workflows</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="fn-flow-rail out r1"><span class="fn-packet"></span></div>
+        <div class="fn-flow-rail out r2"><span class="fn-packet"></span></div>
+        <div class="fn-flow-rail out r3"><span class="fn-packet"></span></div>
+        <div class="fn-flow-rail out r4"><span class="fn-packet"></span></div>
+      </div>
+
+      <div class="fn-results fn-outputs">
+        <div class="fn-out" data-fnout="1"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#10B981" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-5"/></svg><div><strong>Diagnose</strong><small>Pinpoint the root cause instantly</small></div></div>
+        <div class="fn-out" data-fnout="2"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><div><strong>Explain</strong><small>Turn technical signals into plain language</small></div></div>
+        <div class="fn-out" data-fnout="3"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#E20074" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><div><strong>Recommend</strong><small>Suggest quick fixes or guided service requests</small></div></div>
+        <div class="fn-out" data-fnout="4"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8B5CF6" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><div><strong>Assist</strong><small>Surface next-best actions and smart insights</small></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub" data-step="4" style="opacity:0;font-weight:500;font-size:22px">
+    It uses customer data, DT context, and workflows…
+  </div>
+
+  <div class="hero" data-step="5" style="opacity:0;font-size:42px">
+    …to diagnose, explain, and recommend the <em>next best action</em>.
+  </div>
+</div>
+</div>
+
+<!-- ============================================================
+     SCENE 6 — DIAGNOSIS + ACTION
+     ============================================================ -->
+<div class="sc" id="s6" data-label="Self-Service in Action">
+<div class="si" style="gap:16px">
+  <div class="label" data-step="0">Self-Service in Action</div>
+
+  <!-- Customer question -->
+  <div class="bub cu" data-step="1" style="opacity:0;margin:0 auto">
+    <div class="sp"><div class="sp-av"><svg viewBox="0 0 120 120"><use href="#char-sme"/></svg></div> Max — SME Customer</div>
+    "Our Hamburg office is slow today… what's going on?"
+  </div>
+
+  <!-- AI diagnosis card -->
+  <div class="diag" data-step="2" style="opacity:0">
+    <h4>AI Diagnosis</h4>
+    <p>Elevated latency on <b>Hamburg CPE</b>. Firmware v2.1 — known issue. Router health: <b style="color:#E74C3C">degraded</b>.</p>
+  </div>
+
+  <!-- Branch cards -->
+  <div class="br-grid" data-step="3" style="opacity:0">
+    <div class="br qk">
+      <h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Quick Win</h4>
+      <ul><li>⟳ Restart router</li><li>⬆ Firmware update</li><li>🔍 Run health check</li></ul>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <span style="padding:3px 10px;border-radius:8px;font-size:9px;font-weight:600;background:rgba(16,185,129,.06);color:#059669;border:1px solid rgba(16,185,129,.12)">Future: Auto Firmware</span>
+        <span style="padding:3px 10px;border-radius:8px;font-size:9px;font-weight:600;background:rgba(16,185,129,.06);color:#059669;border:1px solid rgba(16,185,129,.12)">Future: Smart QoS</span>
+        <span style="padding:3px 10px;border-radius:8px;font-size:9px;font-weight:600;background:rgba(16,185,129,.06);color:#059669;border:1px solid rgba(16,185,129,.12)">Future: Self-Healing</span>
+      </div>
+    </div>
+    <div class="br sr" style="opacity:.15">
+      <h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E20074" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Guided Service Request</h4>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div class="sr-r"><span>Issue</span><span class="v">High latency — Hamburg</span></div>
+        <div class="sr-r"><span>Priority</span><span class="v">P2 — Business impact</span></div>
+        <div class="sr-r"><span>ETA</span><span class="v">~4 hours</span></div>
+        <div class="sr-r"><span>Assigned</span><span class="v">Network Ops — North</span></div>
+        <div class="sr-r"><span>Status</span><span class="v mg">Tracking enabled</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 4: SR reveals -->
+  <div data-step="4" style="display:none" data-action="sr-reveal"></div>
+
+  <!-- DT summary -->
+  <div class="bub dt" data-step="5" style="opacity:0;margin:0 auto">
+    <div class="sp"><div class="sp-av"><svg viewBox="0 0 120 120"><use href="#char-dt"/></svg></div> Anna — DT Account Manager</div>
+    "If the issue is simple, we enable a quick self-service fix. If it's complex, we guide the customer into a <b>smarter service request</b>."
+  </div>
+</div>
+</div>
+
+<!-- ============================================================
+     SCENE 7 — FROM SUPPORT TO GROWTH
+     ============================================================ -->
+<div class="sc" id="s7" data-label="From Support to Growth">
+<div class="si" style="gap:14px">
+  <div class="label" data-step="0">From Support to Growth</div>
+
+  <div class="sub" data-step="1" style="opacity:0;font-size:24px;font-weight:600;color:var(--t1)">
+    But this platform does more than reduce support friction.
+  </div>
+
+  <div class="sub" data-step="2" style="opacity:0;font-size:20px">
+    Because once we understand the customer's environment, we can create highly targeted, <b>data-driven opportunities</b>.
+  </div>
+
+  <!-- Step 3: REVENUE GROWTH lane -->
+  <div data-step="3" style="opacity:0;width:100%">
+    <div class="lane-header revenue">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      <span>Revenue Growth</span>
+      <div class="lane-tag">Drives Sales</div>
+    </div>
+    <div class="opp-grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="opp opp-rev">
+        <div class="opp-ico" style="background:rgba(59,130,246,.1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h5>Performance Upgrade Opportunity</h5><div class="or">Upgrade bandwidth at 3 high-utilization sites.</div>
+        <div style="font-size:10px;color:var(--m);font-weight:600;margin-top:4px;font-style:italic">Improve speed and productivity</div>
+        <div class="cb"><div class="cf" data-conf="92"></div></div><span class="cl">92% confidence</span>
+        <div class="oc"><button class="ob p">View More</button><button class="ob s">Ask Copilot</button></div>
+      </div>
+      <div class="opp opp-rev">
+        <div class="opp-ico" style="background:rgba(16,185,129,.1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg></div>
+        <h5>Sustainability Opportunity</h5><div class="or">Consolidate underused circuits to reduce carbon footprint.</div>
+        <div style="font-size:10px;color:var(--m);font-weight:600;margin-top:4px;font-style:italic">Reduce energy use and support ESG goals</div>
+        <div class="cb"><div class="cf" data-conf="78"></div></div><span class="cl">78% confidence</span>
+        <div class="oc"><button class="ob p">View More</button><button class="ob s">Ask Copilot</button></div>
+      </div>
+      <div class="opp opp-rev">
+        <div class="opp-ico" style="background:rgba(239,68,68,.1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <h5>EOL Conversion Opportunity</h5><div class="or">12 devices approaching end-of-life within 90 days.</div>
+        <div style="font-size:10px;color:var(--m);font-weight:600;margin-top:4px;font-style:italic">Replace unsupported hardware before risk grows</div>
+        <div class="cb"><div class="cf" data-conf="95"></div></div><span class="cl">95% confidence</span>
+        <div class="oc"><button class="ob p">View More</button><button class="ob s">Ask Copilot</button></div>
+      </div>
+      <div class="opp opp-rev">
+        <div class="opp-ico" style="background:rgba(139,92,246,.1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <h5>Predictive Revenue Opportunity</h5><div class="or">Munich office — congestion likely in 2 weeks.</div>
+        <div style="font-size:10px;color:var(--m);font-weight:600;margin-top:4px;font-style:italic">Convert failure risk into proactive upgrade</div>
+        <div class="cb"><div class="cf" data-conf="84"></div></div><span class="cl">84% confidence</span>
+        <div class="oc"><button class="ob p">View More</button><button class="ob s">Ask Copilot</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 4: CUSTOMER SATISFACTION lane -->
+  <div data-step="4" style="opacity:0;width:100%">
+    <div class="lane-header satisfaction">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+      <span>Customer Satisfaction</span>
+      <div class="lane-tag sat">Builds Loyalty</div>
+    </div>
+    <div class="opp-grid" style="grid-template-columns:1fr">
+      <div class="opp opp-sat" style="display:flex;align-items:center;gap:24px">
+        <div class="opp-ico" style="background:rgba(245,158,11,.1);flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+        <div style="flex:1">
+          <h5>Trust & Retention Opportunity</h5><div class="or">Potential €2,400/yr savings by consolidating redundant lines — directly benefiting the customer.</div>
+          <div style="font-size:10px;color:var(--m);font-weight:600;margin-top:4px;font-style:italic">Reduce spend where sites are overprovisioned</div>
+        </div>
+        <div style="min-width:150px">
+          <div class="cb"><div class="cf" data-conf="88"></div></div><span class="cl">88% confidence</span>
+          <div class="oc" style="margin-top:6px"><button class="ob p">View More</button><button class="ob s">Ask Copilot</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 5: Win-win callout -->
+  <div data-step="5" style="opacity:0;width:100%">
+    <div class="winwin">
+      <div class="ww-side">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#3B82F6" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        <div><div class="ww-lbl">For DT</div><div class="ww-val">Revenue &amp; retention</div></div>
+      </div>
+      <div class="ww-plus">+</div>
+      <div class="ww-side">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#F59E0B" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+        <div><div class="ww-lbl">For Customer</div><div class="ww-val">Savings &amp; better service</div></div>
+      </div>
+      <div class="ww-eq">=</div>
+      <div class="ww-result"><b>Win–Win</b></div>
+    </div>
+    <div class="emph" style="font-size:16px;margin-top:10px">Not ads — <b style="color:var(--m)">highly targeted, data-driven opportunities</b> from real customer data.</div>
+  </div>
+</div>
+</div>
+
+<!-- ============================================================
+     SCENE 8 — CLOSING / LIVE DEMO
+     ============================================================ -->
+<div class="sc vc" id="s8" data-label="The Value">
+<div class="si" style="align-items:center;text-align:center;gap:28px;justify-content:center;height:100%">
+  <div class="label" data-step="0">The Value</div>
+
+  <div class="sub" data-step="1" style="opacity:0;font-size:26px;font-weight:500">
+    This is what B2B self-service should look like.
+  </div>
+
+  <div class="kw-row" data-step="2" style="opacity:0">
+    <div class="kw" data-kw>See<div class="kl"></div></div>
+    <div class="kw-d"></div>
+    <div class="kw" data-kw>Understand<div class="kl"></div></div>
+    <div class="kw-d"></div>
+    <div class="kw" data-kw>Act<div class="kl"></div></div>
+    <div class="kw-d"></div>
+    <div class="kw" data-kw>Optimize<div class="kl"></div></div>
+  </div>
+
+  <!-- Mini dashboard recap -->
+  <div data-step="3" style="opacity:0;width:100%;max-width:660px">
+    <div style="background:var(--w);border:1px solid var(--bdr);border-radius:var(--r);box-shadow:var(--sh3);overflow:hidden">
+      <div style="height:30px;background:linear-gradient(90deg,#E20074,#B8005D);display:flex;align-items:center;padding:0 12px;gap:5px">
+        <div style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4)"></div>
+        <div style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3)"></div>
+        <div style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3)"></div>
+        <span style="color:rgba(255,255,255,.7);font-size:10px;font-weight:600;margin-left:6px">Magenta SME Hub</span>
+      </div>
+      <div style="padding:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+        <div style="background:var(--bg);border-radius:8px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800;color:#E20074">€12.4k</div><div style="font-size:9px;font-weight:600;color:var(--t3);text-transform:uppercase;margin-top:2px">Spend</div></div>
+        <div style="background:var(--bg);border-radius:8px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800">47</div><div style="font-size:9px;font-weight:600;color:var(--t3);text-transform:uppercase;margin-top:2px">Services</div></div>
+        <div style="background:var(--bg);border-radius:8px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800">128</div><div style="font-size:9px;font-weight:600;color:var(--t3);text-transform:uppercase;margin-top:2px">Devices</div></div>
+        <div style="background:var(--bg);border-radius:8px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:800;color:#10B981">98.2%</div><div style="font-size:9px;font-weight:600;color:var(--t3);text-transform:uppercase;margin-top:2px">Health</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="final" data-step="4" style="opacity:0;font-size:26px">
+    Customers can now see, understand, act, and optimize — and Deutsche Telekom can grow by recommending exactly what they need. <em>Let me show you this live.</em>
+  </div>
+</div>
+</div>
+
+</div><!-- #deck -->
+
+<!-- ========== NAV ========== -->
+<div id="nav">
+  <div class="ns">
+    <button class="nb" id="bp" title="Previous (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>Prev</button>
+    <button class="nb" id="bn" title="Next step (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 6 15 12 9 18"/></svg>Next</button>
+    <button class="nb" id="ba" title="Auto (Space)"><svg id="ip" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21"/></svg><svg id="iq" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="3" height="16" rx="1"/><rect x="15" y="4" width="3" height="16" rx="1"/></svg><span id="al">Auto</span></button>
+    <div id="sdots"></div>
+  </div>
+  <div class="ns c"><div id="ptrack"></div></div>
+  <div class="ns">
+    <div id="timer" title="Total elapsed | Slide time">
+      <span id="tTotal">0:00</span>
+      <span class="timer-sep">|</span>
+      <span id="tSlide">0:00</span>
+    </div>
+    <span id="sctr">1 / 9</span><span id="slbl">Introduction</span>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

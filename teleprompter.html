@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teleprompter — Magenta SME Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--m:#E20074;--bg:#111;--t:#eee;--dim:#555;--f:'Inter',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg);color:var(--t);font-family:var(--f);overflow:hidden}
+
+/* Top bar */
+#bar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:10px 24px;background:rgba(17,17,17,.95);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06)}
+#bar .timer{font-size:28px;font-weight:800;color:var(--m);font-variant-numeric:tabular-nums;letter-spacing:-1px}
+#bar .slide-time{font-size:16px;font-weight:600;color:var(--dim);margin-left:12px;font-variant-numeric:tabular-nums}
+#bar .scene-lbl{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--dim)}
+#bar .status{font-size:12px;font-weight:700;padding:4px 14px;border-radius:20px;letter-spacing:1px;text-transform:uppercase}
+.status.waiting{background:rgba(255,255,255,.06);color:var(--dim)}
+.status.running{background:rgba(226,0,116,.15);color:var(--m);animation:pulse 1.5s ease-in-out infinite}
+.status.paused{background:rgba(245,158,11,.1);color:#F59E0B}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* Progress bar */
+#progress-wrap{position:fixed;top:54px;left:0;right:0;height:3px;background:rgba(255,255,255,.04);z-index:99}
+#progress-bar{height:100%;background:var(--m);width:0%;transition:width .3s linear}
+
+/* Script area */
+#script{position:absolute;top:70px;left:0;right:0;bottom:0;display:flex;flex-direction:column;padding:0 8%;padding-top:30vh;transition:transform .4s ease-out}
+
+.line{padding:10px 0;opacity:.25;transition:opacity .4s ease-out}
+.line.past{opacity:.15}
+.line.active{opacity:1}
+.line.far{opacity:0}
+
+.line-text{font-size:22px;font-weight:400;line-height:1.5;color:var(--t)}
+.line.active .line-text{font-weight:600;color:#fff}
+.line.active .line-text b{color:var(--m)}
+.line-text em{font-style:normal;font-size:14px;color:var(--m);opacity:.7;display:block;margin-top:4px}
+
+.line-meta{font-size:11px;font-weight:600;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+.line-meta .scene-tag{padding:2px 8px;border-radius:4px;background:rgba(226,0,116,.1);color:var(--m);font-size:9px;font-weight:700}
+
+/* Pace indicator */
+.pace{position:fixed;bottom:24px;right:24px;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.pace-dot{width:8px;height:8px;border-radius:50%;background:var(--dim);transition:background .3s}
+.pace-dot.on{background:var(--m);box-shadow:0 0 8px rgba(226,0,116,.4)}
+.pace-lbl{font-size:11px;font-weight:600;color:var(--dim)}
+
+/* Manual start button (if not synced) */
+#manual-start{position:fixed;bottom:24px;left:24px;padding:8px 20px;border-radius:8px;background:var(--m);color:#fff;border:none;font-family:var(--f);font-size:13px;font-weight:700;cursor:pointer;display:none}
+#manual-start:hover{opacity:.85}
+</style>
+</head>
+<body>
+
+<div id="bar">
+  <div style="display:flex;align-items:baseline">
+    <div class="timer" id="clock">0:00</div>
+    <div class="slide-time" id="slideClock">0:00</div>
+  </div>
+  <div class="scene-lbl" id="sceneLbl">Waiting for presentation…</div>
+  <span id="syncIndicator" style="font-size:10px;font-weight:700;color:var(--dim);letter-spacing:1px">○ Not synced</span>
+  <div class="status waiting" id="statusBadge">Waiting</div>
+</div>
+<div id="progress-wrap"><div id="progress-bar"></div></div>
+
+<div id="script"></div>
+
+<div class="pace">
+  <div class="pace-dot" id="pd1"></div>
+  <div class="pace-dot" id="pd2"></div>
+  <div class="pace-dot" id="pd3"></div>
+  <div class="pace-lbl" id="paceLbl">—</div>
+</div>
+
+<button id="manual-start">▶ Start manually</button>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================================================================
+     SCRIPT CUES — each entry: { scene, label, text, dur (ms) }
+     dur = how long this line is on screen before next line appears
+     ================================================================ */
+  const CUES = [
+    // s0 — Hook (9.5s → 0:00–0:10)
+    { scene:'s0', label:'Hook', text:'SME customers today depend heavily on connectivity.', dur:1000 },
+    { scene:'s0', label:'Hook', text:'<em>👉 Pause</em>', dur:1500 },
+    { scene:'s0', label:'Hook', text:'But when something goes wrong…', dur:1500 },
+    { scene:'s0', label:'Hook', text:'…they don\'t know what\'s happening…', dur:2500 },
+    { scene:'s0', label:'Hook', text:'…and they don\'t know what to do next.', dur:3000 },
+
+    // s1 — Problem (12.5s → 0:11–0:23)
+    { scene:'s1', label:'Problem', text:'They manage multiple sites…', dur:1200 },
+    { scene:'s1', label:'Problem', text:'…devices and services…', dur:1800 },
+    { scene:'s1', label:'Problem', text:'…but everything is <b>fragmented</b>.', dur:2000 },
+    { scene:'s1', label:'Problem', text:'So it takes longer to understand…', dur:2000 },
+    { scene:'s1', label:'Problem', text:'…and even longer to resolve.', dur:2000 },
+    { scene:'s1', label:'Problem', text:'<em>👉 Pause</em>', dur:2000 },
+    { scene:'s1', label:'Problem', text:'And that directly impacts their business productivity.', dur:1500 },
+
+    // s2 — Solution (17.5s → 0:24–0:41)
+    { scene:'s2', label:'Solution', text:'So we built…', dur:1200 },
+    { scene:'s2', label:'Solution', text:'<b>Magenta SME Hub</b>', dur:3000 },
+    { scene:'s2', label:'Solution', text:'An AI-powered self-service portal…', dur:2500 },
+    { scene:'s2', label:'Solution', text:'…for B2B customers.', dur:2500 },
+    { scene:'s2', label:'Solution', text:'A single place where customers can monitor, diagnose, act…', dur:3800 },
+    { scene:'s2', label:'Solution', text:'…on their own.', dur:4500 },
+
+    // s3 — Visibility (10.4s → 0:42–0:52)
+    { scene:'s3', label:'Visibility', text:'They can now see everything in one place.', dur:1000 },
+    { scene:'s3', label:'Visibility', text:'Sites, devices, services, spend, and tickets.', dur:2500 },
+    { scene:'s3', label:'Visibility', text:'<em>👉 Let that land</em>', dur:2700 },
+    { scene:'s3', label:'Visibility', text:'But visibility alone…', dur:2200 },
+    { scene:'s3', label:'Visibility', text:'…is <b>not enough</b>.', dur:2000 },
+
+    // s4 — Telemetry Gap (13.4s → 0:52–1:06)
+    { scene:'s4', label:'Telemetry Gap', text:'Customers already have telemetry…', dur:1000 },
+    { scene:'s4', label:'Telemetry Gap', text:'CPU… latency… packet loss…', dur:2500 },
+    { scene:'s4', label:'Telemetry Gap', text:'<em>👉 Pause</em>', dur:2900 },
+    { scene:'s4', label:'Telemetry Gap', text:'But they don\'t have experts to continuously monitor and correlate everything.', dur:3500 },
+    { scene:'s4', label:'Telemetry Gap', text:'<em>👉 Pause</em>', dur:2000 },
+    { scene:'s4', label:'Telemetry Gap', text:'So we solved this with <b>AI</b>.', dur:1500 },
+
+    // s5 — AI Copilot (18.4s → 1:07–1:25)
+    { scene:'s5', label:'AI Copilot', text:'Our AI Copilot is <b>grounded in real data</b>.', dur:1200 },
+    { scene:'s5', label:'AI Copilot', text:'It combines customer telemetry and usage…', dur:3000 },
+    { scene:'s5', label:'AI Copilot', text:'…Deutsche Telekom catalog and SLA, and service workflows.', dur:2500 },
+    { scene:'s5', label:'AI Copilot', text:'<em>👉 Gesture to architecture diagram</em>', dur:5700 },
+    { scene:'s5', label:'AI Copilot', text:'So it doesn\'t just answer.', dur:3200 },
+    { scene:'s5', label:'AI Copilot', text:'It understands context and recommends <b>action</b>.', dur:2800 },
+
+    // s6 — Diagnosis + Action (26.5s → 1:26–1:52)
+    { scene:'s6', label:'Diagnosis', text:'When a customer asks…', dur:1500 },
+    { scene:'s6', label:'Diagnosis', text:'\"Why is my Hamburg office slow?\"', dur:4500 },
+    { scene:'s6', label:'Diagnosis', text:'The AI identifies the root cause. If it\'s simple, it suggests a quick fix.', dur:5000 },
+    { scene:'s6', label:'Diagnosis', text:'If it\'s complex, it creates a service request with ETA and assignment.', dur:5500 },
+    { scene:'s6', label:'Diagnosis', text:'So we reduce support effort and increase resolution speed.', dur:4500 },
+    { scene:'s6', label:'Diagnosis', text:'But here\'s where this becomes a <b>business advantage</b> for Deutsche Telekom.', dur:5500 },
+
+    // s7 — Upsell (69.5s → 1:53–3:02)
+    { scene:'s7', label:'Upsell', text:'Because now, we understand the customer environment <b>in real time</b>.', dur:1500 },
+    { scene:'s7', label:'Upsell', text:'That allows us to create highly targeted, <b>data-driven opportunities</b>.', dur:4000 },
+    { scene:'s7', label:'Upsell', text:'<em>👉 Gesture to widgets — For example:</em>', dur:4000 },
+    { scene:'s7', label:'Upsell', text:'🔹 <b>Performance Upgrade</b> — When usage increases and performance drops, we recommend the exact upgrade with clear impact on speed and productivity.', dur:10000 },
+    { scene:'s7', label:'Upsell', text:'🔹 <b>Sustainability</b> — When energy consumption is high, we recommend optimized solutions aligned with ESG goals. This directly supports enterprise ESG commitments.', dur:10000, noAdvance:true },
+    { scene:'s7', label:'Upsell', text:'🔹 <b>EOL Conversion</b> — When devices approach end-of-life, we trigger replacement recommendations with better performance and efficiency.', dur:10000, noAdvance:true },
+    { scene:'s7', label:'Upsell', text:'🔹 <b>Predictive Revenue</b> — When we detect early signs of failure, we recommend upgrades before downtime. This converts risk into proactive revenue.', dur:13000, noAdvance:true },
+    { scene:'s7', label:'Upsell', text:'🔹 <b>Trust & Retention</b> — Cost optimization = Trust engine<br><br>When a site is overprovisioned, we recommend cost reduction. That builds trust and increases long-term customer retention and lifetime value.', dur:15000 },
+    { scene:'s7', label:'Upsell', text:'<em>👉 Let it land</em>', dur:2000 },
+
+    // Philosophy script (spoken over s7 slide — no slide advance)
+    { scene:'s7', label:'Upsell → Philosophy', text:'So this is <b>not</b> reactive selling.', dur:1000, noAdvance:true },
+    { scene:'s7', label:'Upsell → Philosophy', text:'<em>👉 Pause</em>', dur:1400, noAdvance:true },
+    { scene:'s7', label:'Upsell → Philosophy', text:'This is intelligent, continuous and contextual selling…', dur:3000, noAdvance:true },
+    { scene:'s7', label:'Upsell → Philosophy', text:'…based on <b>real customer data</b>.', dur:3000, noAdvance:true },
+
+    // s8 — Closing (16.0s)
+    { scene:'s8', label:'Closing', text:'So the value is simple.', dur:1000 },
+    { scene:'s8', label:'Closing', text:'Customers can <b>see, understand, act and optimize</b>.', dur:2000 },
+    { scene:'s8', label:'Closing', text:'<em>👉 Slow down</em>', dur:5000 },
+    { scene:'s8', label:'Closing', text:'And Deutsche Telekom can grow revenue by recommending exactly what the customer needs.', dur:3000 },
+    { scene:'s8', label:'Closing', text:'<b>Let me show you this live.</b>', dur:5000 },
+  ];
+
+  const TOTAL_DUR = CUES.reduce((s,c) => s + c.dur, 0);
+
+  /* ---- DOM ---- */
+  const clock = document.getElementById('clock');
+  const slideClock = document.getElementById('slideClock');
+  const sceneLbl = document.getElementById('sceneLbl');
+  const statusBadge = document.getElementById('statusBadge');
+  const progressBar = document.getElementById('progress-bar');
+  const scriptEl = document.getElementById('script');
+  const manualBtn = document.getElementById('manual-start');
+  const paceLbl = document.getElementById('paceLbl');
+  const pd1 = document.getElementById('pd1');
+  const pd2 = document.getElementById('pd2');
+  const pd3 = document.getElementById('pd3');
+
+  /* ---- Build DOM lines ---- */
+  const lineEls = [];
+  CUES.forEach((cue, i) => {
+    const div = document.createElement('div');
+    div.className = 'line';
+    div.innerHTML = `<div class="line-meta"><span class="scene-tag">${cue.label}</span> Line ${i+1}/${CUES.length} · ${(cue.dur/1000).toFixed(1)}s</div><div class="line-text">${cue.text}</div>`;
+    scriptEl.appendChild(div);
+    lineEls.push(div);
+  });
+
+  /* ---- State ---- */
+  let running = false, curLine = 0, lineTimer = null;
+  let totalStart = 0, totalElapsed = 0;
+  let slideScene = '', slideStart = 0, slideElapsed = 0;
+  let rafId = 0;
+
+  function fmt(ms) {
+    const s = Math.floor(ms / 1000);
+    return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+  }
+
+  function tickClock() {
+    if (!running) return;
+    const now = Date.now();
+    const te = totalElapsed + (now - totalStart);
+    const se = slideElapsed + (now - slideStart);
+    clock.textContent = fmt(te);
+    slideClock.textContent = fmt(se);
+    progressBar.style.width = Math.min(100, (te / TOTAL_DUR) * 100) + '%';
+    rafId = requestAnimationFrame(tickClock);
+  }
+
+  /* ---- Show lines ---- */
+  let scrollOffset = 0;
+
+  function showLine(idx) {
+    curLine = idx;
+    if (idx >= CUES.length) { pause(); statusBadge.textContent = 'Done'; statusBadge.className = 'status waiting'; return; }
+
+    const cue = CUES[idx];
+    // Reset slide timer on scene change
+    if (cue.scene !== slideScene) {
+      if (running) { slideElapsed = 0; slideStart = Date.now(); }
+      slideScene = cue.scene;
+      sceneLbl.textContent = cue.label;
+    }
+
+    // Update line classes — only touch what changed
+    lineEls.forEach((el, i) => {
+      if (i < idx - 8) {
+        if (!el.classList.contains('far')) { el.className = 'line far'; }
+      } else if (i < idx) {
+        if (!el.classList.contains('past')) { el.className = 'line past'; }
+      } else if (i === idx) {
+        el.className = 'line active';
+      } else {
+        // upcoming — keep default .2 opacity
+        if (el.classList.contains('active') || el.classList.contains('past') || el.classList.contains('far')) {
+          el.className = 'line';
+        }
+      }
+    });
+
+    // Scroll: compute offset to put active line at ~40% from top
+    const activeEl = lineEls[idx];
+    const containerTop = scriptEl.getBoundingClientRect().top - scrollOffset;
+    const elTop = activeEl.offsetTop;
+    const target = window.innerHeight * 0.38;
+    scrollOffset = -(elTop - target + 70);
+    scriptEl.style.transform = 'translateY(' + scrollOffset + 'px)';
+
+    // Pace indicator
+    const durSec = cue.dur / 1000;
+    if (durSec <= 2) { paceLbl.textContent = 'Quick'; pd1.classList.add('on'); pd2.classList.remove('on'); pd3.classList.remove('on'); }
+    else if (durSec <= 5) { paceLbl.textContent = 'Normal'; pd1.classList.add('on'); pd2.classList.add('on'); pd3.classList.remove('on'); }
+    else { paceLbl.textContent = 'Slow / hold'; pd1.classList.add('on'); pd2.classList.add('on'); pd3.classList.add('on'); }
+
+    // No auto-advance — user controls with arrow keys
+  }
+
+  /* ---- Play / Pause ---- */
+  function play() {
+    if (running) return;
+    running = true;
+    statusBadge.textContent = 'Speaking';
+    statusBadge.className = 'status running';
+    manualBtn.style.display = 'none';
+
+    totalStart = Date.now();
+    slideStart = Date.now();
+    tickClock();
+  }
+
+  function pause() {
+    if (!running) return;
+    running = false;
+    const now = Date.now();
+    totalElapsed += now - totalStart;
+    slideElapsed += now - slideStart;
+    cancelAnimationFrame(rafId);
+    clearTimeout(lineTimer);
+    statusBadge.textContent = 'Paused';
+    statusBadge.className = 'status paused';
+  }
+
+  /* ---- Sync via BroadcastChannel (TELEPROMPTER DRIVES PRESENTATION) ---- */
+  let syncConnected = false;
+  let syncCh = null;
+  if (typeof BroadcastChannel !== 'undefined') {
+    syncCh = new BroadcastChannel('magenta-sync');
+    syncCh.onmessage = function(e) {
+      if (e.data && (e.data.type === 'deck-ready' || e.data.type === 'step')) {
+        if (!syncConnected) {
+          syncConnected = true;
+          document.getElementById('syncIndicator').textContent = '● Synced';
+          document.getElementById('syncIndicator').style.color = '#10B981';
+        }
+      }
+    };
+    syncCh.postMessage({ type: 'teleprompter-ready' });
+  }
+
+  function sendAdvance() { if (syncCh) syncCh.postMessage({ type: 'advance' }); }
+  function sendBack() { if (syncCh) syncCh.postMessage({ type: 'back' }); }
+
+  /* ---- Manual advance (down arrow / click) ---- */
+  function advanceLine() {
+    if (!running) {
+      // First press starts the timer
+      running = true;
+      statusBadge.textContent = 'Speaking';
+      statusBadge.className = 'status running';
+      totalStart = Date.now();
+      slideStart = totalStart;
+      slideScene = '';
+      tickClock();
+    }
+    clearTimeout(lineTimer);
+    var nextIdx = curLine + 1;
+    // Only advance presentation if next cue doesn't have noAdvance flag
+    if (nextIdx < CUES.length && CUES[nextIdx].noAdvance) {
+      // teleprompter-only line — don't touch the slide
+    } else {
+      sendAdvance();
+    }
+    showLine(nextIdx);
+  }
+
+  function goBackLine() {
+    if (curLine > 0) {
+      clearTimeout(lineTimer);
+      // Only send back if current cue doesn't have noAdvance flag
+      if (!CUES[curLine].noAdvance) {
+        sendBack();
+      }
+      showLine(curLine - 1);
+    }
+  }
+
+  /* ---- Manual fallback ---- */
+  manualBtn.style.display = 'block';
+  manualBtn.textContent = '▶ Start (or press ↓)';
+  manualBtn.addEventListener('click', advanceLine);
+
+  /* ---- Keyboard: ↓/→/Enter = advance, ↑/← = back, Space = pause/resume timer ---- */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'Enter') {
+      e.preventDefault();
+      advanceLine();
+    }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goBackLine();
+    }
+    if (e.key === ' ') {
+      e.preventDefault();
+      running ? pause() : play();
+    }
+  });
+
+  /* ---- Init ---- */
+  scriptEl.style.transform = 'translateY(0)';
+  // Show hook lines (s0) at readable opacity before start
+  for (var hi = 0; hi < lineEls.length; hi++) {
+    if (CUES[hi] && CUES[hi].scene === 's0') {
+      lineEls[hi].style.opacity = '1';
+      lineEls[hi].querySelector('.line-text').style.fontWeight = '500';
+    } else break;
+  }
+  sceneLbl.textContent = 'Read your hook — press ▶ when ready';
+
+})();
+</script>
+</body>
+</html>
